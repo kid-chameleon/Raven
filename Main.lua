@@ -2670,21 +2670,27 @@ end
 
 -- Check all the tracker entries and remove any that have expired
 function MOD:UpdateTrackers()
-	for _, tracker in pairs(unitBuffs) do
+	for guid, tracker in pairs(unitBuffs) do
 		for k, t in pairs(tracker) do
 			SetAuraTimeLeft(t)
 			if (t[5] > 0) and (t[2] == 0) then
 				tracker[k] = ReleaseTable(t)
 			end
 		end
+		if not next(tracker) then
+			unitBuffs[guid] = ReleaseTable(tracker)
+		end -- release table when no more entries for this GUID
 	end
-	for _, tracker in pairs(unitDebuffs) do
+	for guid, tracker in pairs(unitDebuffs) do
 		for k, t in pairs(tracker) do
 			SetAuraTimeLeft(t)
 			if (t[5] > 0) and (t[2] == 0) then
 				tracker[k] = ReleaseTable(t)
 			end
 		end
+		if not next(tracker) then
+			unitDebuffs[guid] = ReleaseTable(tracker)
+		end -- release table when no more entries for this GUID
 	end
 
 	if MOD.myClass == "WARLOCK" then -- check if warlock's summoned creatures have expired
